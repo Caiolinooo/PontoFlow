@@ -4,6 +4,9 @@ import { authenticateApiKey, hasScope } from '@/lib/integration/v1/auth';
 import { apiError, apiOk } from '@/lib/integration/v1/http';
 import { listTimesheetSummaries } from '@/lib/integration/v1/timesheets';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** GET /api/integration/v1/timesheets?externalId&from&to — resumo derivado (read-only). */

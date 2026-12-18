@@ -4,6 +4,8 @@ import { authenticateApiKey, hasScope } from '@/lib/integration/v1/auth';
 import { apiError, apiOk } from '@/lib/integration/v1/http';
 import { PunchError, todayPunch } from '@/lib/integration/v1/punches';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 /** GET /api/integration/v1/punches/today?externalId= — última batida do dia. */
 export async function GET(req: NextRequest) {
   const supabase = getServiceSupabase();
