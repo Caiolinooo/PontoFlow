@@ -6,6 +6,8 @@ import { apiError, apiOk } from '@/lib/integration/v1/http';
 import { withIdempotency } from '@/lib/integration/v1/idempotency';
 import { listPeople, PersonError, upsertPerson } from '@/lib/integration/v1/people';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const WorkdaySchema = z.union([
   z.literal(1), z.literal(2), z.literal(3), z.literal(4),

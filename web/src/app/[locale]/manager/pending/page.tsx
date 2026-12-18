@@ -54,12 +54,16 @@ interface ApiResponse {
   };
 }
 
-export default async function ManagerPendingPage({ params, searchParams }: {
-  params: Promise<{ locale: string }>,
-  searchParams: Promise<{ month?: string }>
+
+export default function ManagerPendingPage({
+  params,
+  searchParams,
+}: {
+  params: { locale: string };
+  searchParams: { month?: string };
 }) {
-  const { locale } = await params;
-  const { month } = await searchParams;
+  const { locale } = params;
+  const { month } = searchParams;
 
   return <ManagerPendingPageContent locale={locale} month={month} />;
 }

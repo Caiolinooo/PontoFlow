@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import TenantSelectorModal, { TenantOption } from '@/components/admin/TenantSelectorModal';
 import { useTranslations } from 'next-intl';
 import { MetaPageHeader } from '@/components/ui/meta/PageHeader';
@@ -18,31 +18,49 @@ export default function AdminDelegationsPage() {
   const [tenantModalOpen, setTenantModalOpen] = useState(false);
   const [tenantOptions, setTenantOptions] = useState<TenantOption[]>([]);
 
-  async function load() {
-    setLoading(true);
-    setError(null);
-    try {
-      const r = await fetch('/api/admin/delegations/groups', { cache: 'no-store' });
-      const j = await r.json().catch(() => ({}));
-      console.log('[Delegations Page] API response:', { status: r.status, data: j });
-      if (r.status === 409 && j?.error === 'tenant_required') {
-        setTenantOptions(j.tenants || []);
-        setTenantModalOpen(true);
-        return;
-      }
-      if (!r.ok) throw new Error(j?.error || t('loadFailed'));
-      console.log('[Delegations Page] Setting rows:', j.items);
-      setRows((j.items || []).map((g: any) => ({ id: g.id, name: g.name })));
-    } catch (e: any) {
-      console.error('[Delegations Page] Error:', e);
-      setError(e?.message || t('unexpectedError'));
-    } finally {
-      setLoading(false);
+const load = useCallback(async () => {
+  setLoading(true);
+  setError(null);
+
+  try {
+    const r = await fetch('/api/admin/delegations/groups', {
+      cache: 'no-store',
+    });
+
+    const j = await r.json().catch(() => ({}));
+
+    console.log('[Delegations Page] API response:', {
+      status: r.status,
+      data: j,
+    });
+
+    if (r.status === 409 && j?.error === 'tenant_required') {
+      setTenantOptions(j.tenants || []);
+      setTenantModalOpen(true);
+      return;
     }
+
+    if (!r.ok) throw new Error(j?.error || t('loadFailed'));
+
+    console.log('[Delegations Page] Setting rows:', j.items);
+
+    setRows(
+      (j.items || []).map((g: any) => ({
+        id: g.id,
+        name: g.name,
+      }))
+    );
+  } catch (e: any) {
+    console.error('[Delegations Page] Error:', e);
+    setError(e?.message || t('unexpectedError'));
+  } finally {
+    setLoading(false);
   }
+}, [t]);
 
-  useEffect(() => { load(); }, []);
-
+useEffect(() => {
+  load();
+}, [load]);
   return (
     <div className="space-y-6">
       {isMetaUI() ? (
